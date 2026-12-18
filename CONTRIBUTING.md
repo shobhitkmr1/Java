@@ -14,7 +14,7 @@ Thank you for contributing!
 Compile all packages and run the full assertion suite before opening a PR:
 ```bash
 mkdir -p out
-find even-or-odd programs test -name "*.java" > sources.txt
+find programs test -name "*.java" > sources.txt
 javac --release 17 -d out @sources.txt
 java -ea -cp out ProgramSuiteTest
 ```

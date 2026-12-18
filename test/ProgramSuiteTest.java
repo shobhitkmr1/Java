@@ -1,6 +1,5 @@
 import algorithms.*;
 import arrays.*;
-import evenorodd.EvenOrOdd;
 import mathbasics.*;
 import oopds.*;
 import strings.*;
@@ -14,8 +13,8 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 /**
- * Self-contained assertion test runner verifying all 51 Java programs across
- * evenorodd, mathbasics, strings, arrays, algorithms, and oopds.
+ * Self-contained assertion test runner verifying all 50 Java programs across
+ * mathbasics, strings, arrays, algorithms, and oopds.
  * Run with: java -ea -cp out ProgramSuiteTest
  */
 public class ProgramSuiteTest {
@@ -40,15 +39,6 @@ public class ProgramSuiteTest {
             throw new AssertionError(message + " (expected " + expected.getSimpleName() + ", got " + ex.getClass().getSimpleName() + ")", ex);
         }
         throw new AssertionError(message + " (expected exception " + expected.getSimpleName() + " was not thrown)");
-    }
-
-    private static void testEvenOrOdd() {
-        check("Even".equals(EvenOrOdd.classify("0")), "EvenOrOdd 0");
-        check("Odd".equals(EvenOrOdd.classify("-7")), "EvenOrOdd -7");
-        check("Odd".equals(EvenOrOdd.classify("\uFEFF17")), "EvenOrOdd UTF-8 BOM");
-        check("Even".equals(EvenOrOdd.classify("999999999999999999999998")), "EvenOrOdd BigInteger");
-        checkThrows(IllegalArgumentException.class, () -> EvenOrOdd.classify(" "), "EvenOrOdd blank");
-        checkThrows(NumberFormatException.class, () -> EvenOrOdd.classify("abc"), "EvenOrOdd invalid");
     }
 
     private static void testMathBasics() {
@@ -200,12 +190,11 @@ public class ProgramSuiteTest {
     }
 
     public static void main(String[] args) {
-        testEvenOrOdd();
         testMathBasics();
         testStrings();
         testArrays();
         testAlgorithms();
         testOopAndDataStructures();
-        System.out.println("ALL 51 PROGRAMS VERIFIED (" + assertionsPassed + " assertions passed)");
+        System.out.println("ALL 50 PROGRAMS VERIFIED (" + assertionsPassed + " assertions passed)");
     }
 }

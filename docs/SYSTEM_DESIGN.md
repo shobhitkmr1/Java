@@ -6,7 +6,7 @@ This document outlines the package organization, coding standards, algorithmic g
 
 ## 1. Goals & Engineering Principles
 
-1. **Zero-Build Tooling Compatibility**: Every program compiles directly with standard `javac --release 17` without requiring Maven or Gradle wrappers, while cleanly separating source packages (`evenorodd`, `mathbasics`, `strings`, `arrays`, `algorithms`, `oopds`) from tests (`test/ProgramSuiteTest.java`).
+1. **Zero-Build Tooling Compatibility**: Every program compiles directly with standard `javac --release 17` without requiring Maven or Gradle wrappers, while cleanly separating source packages (`mathbasics`, `strings`, `arrays`, `algorithms`, `oopds`) from tests (`test/ProgramSuiteTest.java`).
 2. **Pure Testable APIs + Runnable Entry Points**: Each file exposes static helper methods or encapsulated OOP types alongside a deterministic `main(String[] args)` driver so every module can be executed standalone or verified via automated unit assertions.
 3. **Clean Repository Hygiene**: Excludes compiled `.class` artifacts (`out/`), IntelliJ metadata (`.idea/`, `*.iml`), and temporary argfiles (`sources.txt`) via `.gitignore`.
 
@@ -17,7 +17,6 @@ This document outlines the package organization, coding standards, algorithmic g
 ```mermaid
 flowchart TB
     subgraph Packages["Source Packages"]
-        E["evenorodd (EvenOrOdd)"]
         M["mathbasics (10 Number Theory Classes)"]
         S["strings (10 String Processing Classes)"]
         A["arrays (10 Array & Matrix Classes)"]
@@ -29,7 +28,6 @@ flowchart TB
         Test["test/ProgramSuiteTest.java (java -ea assertions)"]
     end
 
-    E --> Test
     M --> Test
     S --> Test
     A --> Test
@@ -42,7 +40,6 @@ flowchart TB
 ## 3. Safety, Precision & Algorithmic Design
 
 ### 3.1 Input Validation & Resource Safety
-- **`EvenOrOdd`**: Wraps `Scanner(System.in)` in `try-with-resources` so stdin streams never leak, validates blank/malformed inputs cleanly, and uses `BigInteger` so parity checks work for arbitrarily large integers.
 - **Boundary Guards**: Negative inputs (`FactorialCalculator`, `FibonacciGenerator`, `CoinChangeDP`), invalid triangle dimensions (`ShapeHierarchy`), empty arrays (`ArrayMinMax`, `MaxSubarrayKadane`), and empty stack/queue/heap pops throw explicit standard exceptions (`IllegalArgumentException`, `IllegalStateException`, `EmptyStackException`, `NoSuchElementException`).
 
 ### 3.2 Precision & Overflow Prevention
@@ -77,4 +74,4 @@ flowchart LR
     Test --> Smoke["Smoke-run CLI entry points"]
 ```
 
-- Every push and pull request runs `.github/workflows/ci.yml` across **Temurin JDK 17** and **JDK 21**, verifying compilation, all assertions across the 51 programs, and CLI execution of representative entry points.
+- Every push and pull request runs `.github/workflows/ci.yml` across **Temurin JDK 17** and **JDK 21**, verifying compilation, all assertions across the 50 programs, and CLI execution of representative entry points.

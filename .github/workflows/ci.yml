@@ -19,16 +19,15 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java-version }}
-      - name: Compile all 51 programs and tests
+      - name: Compile all 50 programs and tests
         run: |
           mkdir -p out
-          find even-or-odd programs test -name "*.java" > sources.txt
+          find programs test -name "*.java" > sources.txt
           javac --release 17 -d out @sources.txt
       - name: Run assertion test suite
         run: java -ea -cp out ProgramSuiteTest
       - name: Smoke-test CLI entry points
         run: |
-          java -cp out evenorodd.EvenOrOdd 42
           java -cp out mathbasics.PrimeChecker 29
           java -cp out strings.BalancedBrackets "{[()]}"
           java -cp out algorithms.MergeSort
