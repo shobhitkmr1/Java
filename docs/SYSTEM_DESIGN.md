@@ -6,7 +6,7 @@ This document outlines the package organization, coding standards, algorithmic g
 
 ## 1. Goals & Engineering Principles
 
-1. **Zero-Build Tooling Compatibility**: Every program compiles directly with standard `javac --release 17` without requiring Maven or Gradle wrappers, while cleanly separating source packages (`mathbasics`, `strings`, `arrays`, `algorithms`, `oopds`) from tests (`test/ProgramSuiteTest.java`).
+1. **Zero-Build Tooling Compatibility**: Every program compiles directly with standard `javac --release 17 -Xlint:all` without requiring Maven or Gradle wrappers, while cleanly separating all 15 source packages (`mathbasics`, `strings`, `arrays`, `algorithms`, `oopds`, `recursion`, `dp`, `bitmanipulation`, `treesgraphs`, `linkedlists`, `intervals`, `heapsgreedy`, `matrices`, `designpatterns`, `collectionsutils`) from modular tests (`test/ProgramSuiteTest.java`, `test/Batch1Test.java`, `test/Batch2Test.java`, `test/TestAssert.java`).
 2. **Pure Testable APIs + Runnable Entry Points**: Each file exposes static helper methods or encapsulated OOP types alongside a deterministic `main(String[] args)` driver so every module can be executed standalone or verified via automated unit assertions.
 3. **Clean Repository Hygiene**: Excludes compiled `.class` artifacts (`out/`), IntelliJ metadata (`.idea/`, `*.iml`), and temporary argfiles (`sources.txt`) via `.gitignore`.
 
@@ -16,23 +16,40 @@ This document outlines the package organization, coding standards, algorithmic g
 
 ```mermaid
 flowchart TB
-    subgraph Packages["Source Packages"]
-        M["mathbasics (10 Number Theory Classes)"]
-        S["strings (10 String Processing Classes)"]
-        A["arrays (10 Array & Matrix Classes)"]
-        AL["algorithms (10 Search/Sort/DP Classes)"]
-        O["oopds (10 Data Structures & OOP Classes)"]
+    subgraph CorePackages["Core Foundation Packages (50 Classes)"]
+        M["mathbasics (10 Number Theory)"]
+        S["strings (10 String Processing)"]
+        A["arrays (10 Array & Matrix)"]
+        AL["algorithms (10 Search/Sort/DP)"]
+        O["oopds (10 Data Structures & OOP)"]
     end
 
-    subgraph TestRunner["Verification Layer"]
-        Test["test/ProgramSuiteTest.java (java -ea assertions)"]
+    subgraph ExtendedPackages["Extended Algorithms & Patterns (100 Classes)"]
+        R["recursion (10 Backtracking)"]
+        DP["dp (10 Dynamic Programming)"]
+        BM["bitmanipulation (10 Bitwise)"]
+        TG["treesgraphs (10 Trees & Graphs)"]
+        LL["linkedlists (10 Linked Lists)"]
+        IV["intervals (10 Sweep Line)"]
+        HG["heapsgreedy (10 Heaps & Greedy)"]
+        MX["matrices (10 Grid & Matrix)"]
+        PAT["designpatterns (10 GoF & Concurrency)"]
+        CU["collectionsutils (10 Parsing & Stats)"]
     end
 
-    M --> Test
-    S --> Test
-    A --> Test
-    AL --> Test
-    O --> Test
+    subgraph TestRunner["Modular Verification Layer (java -ea)"]
+        TA["test/TestAssert.java (Shared Assertions)"]
+        MainTest["test/ProgramSuiteTest.java (Core 50 + Orchestrator)"]
+        B1["test/Batch1Test.java (Programs 51-100)"]
+        B2["test/Batch2Test.java (Programs 101-150)"]
+    end
+
+    CorePackages --> MainTest
+    ExtendedPackages --> B1
+    ExtendedPackages --> B2
+    MainTest --> TA
+    B1 --> MainTest
+    B2 --> MainTest
 ```
 
 ---
@@ -74,4 +91,6 @@ flowchart LR
     Test --> Smoke["Smoke-run CLI entry points"]
 ```
 
-- Every push and pull request runs `.github/workflows/ci.yml` across **Temurin JDK 17** and **JDK 21**, verifying compilation, all assertions across the 50 programs, and CLI execution of representative entry points.
+- **Modular Test Suite Scaling**: `TestAssert` centralizes `check` and `checkThrows` counters while splitting extended checks across `Batch1Test` (`recursion`, `dp`, `bitmanipulation`, `treesgraphs`, `linkedlists`) and `Batch2Test` (`intervals`, `heapsgreedy`, `matrices`, `designpatterns`, `collectionsutils`), invoked sequentially by `ProgramSuiteTest`.
+- **Deterministic Concurrency & State Modeling**: `TokenBucketRateLimiter` supports an injectable monotonic clock alongside `System.nanoTime()` for deterministic unit testing without `Thread.sleep`, and `OrderStateMachine` enforces explicit state transition guards.
+- Every push and pull request runs `.github/workflows/ci.yml` across **Temurin JDK 17** and **JDK 21**, verifying zero-warning compilation, all assertions across the 150 programs, and CLI execution of representative entry points.

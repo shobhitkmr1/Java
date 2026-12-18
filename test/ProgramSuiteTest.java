@@ -13,32 +13,18 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 /**
- * Self-contained assertion test runner verifying all 50 Java programs across
- * mathbasics, strings, arrays, algorithms, and oopds.
+ * Self-contained assertion test runner verifying all 150 Java programs across
+ * 15 packages.
  * Run with: java -ea -cp out ProgramSuiteTest
  */
 public class ProgramSuiteTest {
 
-    private static int assertionsPassed = 0;
-
     private static void check(boolean condition, String message) {
-        if (!condition) {
-            throw new AssertionError("Test failed: " + message);
-        }
-        assertionsPassed++;
+        TestAssert.check(condition, message);
     }
 
     private static void checkThrows(Class<? extends Throwable> expected, Runnable action, String message) {
-        try {
-            action.run();
-        } catch (Throwable ex) {
-            if (expected.isInstance(ex)) {
-                assertionsPassed++;
-                return;
-            }
-            throw new AssertionError(message + " (expected " + expected.getSimpleName() + ", got " + ex.getClass().getSimpleName() + ")", ex);
-        }
-        throw new AssertionError(message + " (expected exception " + expected.getSimpleName() + " was not thrown)");
+        TestAssert.checkThrows(expected, action, message);
     }
 
     private static void testMathBasics() {
@@ -195,6 +181,8 @@ public class ProgramSuiteTest {
         testArrays();
         testAlgorithms();
         testOopAndDataStructures();
-        System.out.println("ALL 50 PROGRAMS VERIFIED (" + assertionsPassed + " assertions passed)");
+        Batch1Test.runAll();
+        Batch2Test.runAll();
+        System.out.println("ALL 150 PROGRAMS VERIFIED (" + TestAssert.getAssertionsPassed() + " assertions passed)");
     }
 }

@@ -19,11 +19,11 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java-version }}
-      - name: Compile all 50 programs and tests
+      - name: Compile all 150 programs and tests
         run: |
           mkdir -p out
           find programs test -name "*.java" > sources.txt
-          javac --release 17 -d out @sources.txt
+          javac --release 17 -Xlint:all -d out @sources.txt
       - name: Run assertion test suite
         run: java -ea -cp out ProgramSuiteTest
       - name: Smoke-test CLI entry points
@@ -32,3 +32,9 @@ jobs:
           java -cp out strings.BalancedBrackets "{[()]}"
           java -cp out algorithms.MergeSort
           java -cp out oopds.LRUCache
+          java -cp out recursion.TowerOfHanoi 3
+          java -cp out dp.Knapsack01
+          java -cp out bitmanipulation.GrayCodeGenerator 3
+          java -cp out treesgraphs.DijkstraShortestPath
+          java -cp out designpatterns.OrderStateMachine
+          java -cp out collectionsutils.RomanNumeralConverter
