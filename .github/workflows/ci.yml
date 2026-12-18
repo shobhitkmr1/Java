@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    name: Build & Test (JDK ${{ matrix.java-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java-version: ["17", "21"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java-version }}
+      - name: Compile all 51 programs and tests
+        run: |
+          mkdir -p out
+          find even-or-odd programs test -name "*.java" > sources.txt
+          javac --release 17 -d out @sources.txt
+      - name: Run assertion test suite
+        run: java -ea -cp out ProgramSuiteTest
+      - name: Smoke-test CLI entry points
+        run: |
+          java -cp out evenorodd.EvenOrOdd 42
+          java -cp out mathbasics.PrimeChecker 29
+          java -cp out strings.BalancedBrackets "{[()]}"
+          java -cp out algorithms.MergeSort
+          java -cp out oopds.LRUCache
